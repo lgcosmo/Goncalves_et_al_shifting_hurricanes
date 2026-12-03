@@ -1,0 +1,7 @@
+term,estimate,std_error,t_value,p_value
+Intercept,1.107,1.954,0.57,0.592
+Isolation,0.577,1.148,0.5,0.633
+Island area (log),0.345,0.96,0.36,0.732
+Elevation,0.399,0.64,0.62,0.556
+Island type (oceanic),-1.353,2.27,-0.6,0.573
+"Model: R2 = 0.145, F(4, 6) = 0.25, P = 0.897",,,,

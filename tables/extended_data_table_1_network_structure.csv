@@ -1,0 +1,12 @@
+island,type,plant_species,bird_species,pollination_interactions,seed_dispersal_interactions,pollination_records,seed_dispersal_records,dual_role_plants,dual_role_birds,global_integration_pc1,pollination_dominance_pc2
+Trinidad,Continental,45,25,129,68,373,157,4,12,3.93,-1.11
+Tobago,Continental,29,17,52,19,150,33,0,4,-2.46,-1.33
+Grenada,Oceanic,31,8,58,15,283,41,2,4,-0.7,-1.84
+St. Vincent,Oceanic,32,10,79,12,271,21,0,5,-0.79,-0.51
+Dominica,Oceanic,42,11,86,11,415,21,2,3,-0.38,-0.87
+Montserrat,Oceanic,36,10,98,18,279,39,0,4,-0.03,0.83
+Antigua,Oceanic,28,6,74,8,310,21,0,1,-1.1,1.44
+Nevis,Oceanic,30,8,102,6,381,8,0,3,-0.28,2.47
+St. Kitts,Oceanic,23,10,70,11,192,14,1,4,-0.66,-0.22
+St. Eustatius,Oceanic,40,7,95,24,413,60,0,4,1.81,0.4
+Saba,Oceanic,29,8,88,12,425,28,0,3,0.66,0.74

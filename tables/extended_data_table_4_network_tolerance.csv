@@ -1,0 +1,12 @@
+island,type,richness,empirical_lambda,lambda_50,extinction_lambda_0.3,extinction_shift_1
+Trinidad,Continental,70,0.06,0.277,57,9.4
+Tobago,Continental,46,0.053,0.216,80.1,12.5
+Grenada,Oceanic,39,0.09,0.269,64,32.6
+St. Vincent,Oceanic,42,0.12,0.228,79.4,64.9
+Dominica,Oceanic,53,0.197,0.283,60.2,96.5
+Montserrat,Oceanic,46,0.243,0.282,58.1,97.3
+Antigua,Oceanic,34,0.243,0.288,51.9,96.8
+Nevis,Oceanic,38,0.225,0.308,44.6,94.7
+St. Kitts,Oceanic,33,0.266,0.316,43.5,98.5
+St. Eustatius,Oceanic,47,0.231,0.344,33,93.5
+Saba,Oceanic,37,0.26,0.348,32.6,97.2

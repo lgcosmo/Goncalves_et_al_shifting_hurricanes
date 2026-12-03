@@ -1,0 +1,13 @@
+island,type,category_1,category_2,category_3,category_4,category_5,total
+Trinidad,Continental,1,3,2,1,2,9
+Tobago,Continental,1,2,2,1,2,8
+Grenada,Oceanic,2,4,4,2,3,15
+St. Vincent,Oceanic,3,3,6,3,5,20
+Dominica,Oceanic,3,9,11,5,6,34
+Montserrat,Oceanic,4,12,8,12,6,42
+Antigua,Oceanic,3,12,10,12,5,42
+Nevis,Oceanic,3,12,9,10,5,39
+St. Kitts,Oceanic,6,13,10,12,5,46
+St. Eustatius,Oceanic,5,11,10,10,4,40
+Saba,Oceanic,6,11,12,12,4,45
+Total,,37,92,84,80,47,340

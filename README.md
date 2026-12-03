@@ -171,6 +171,7 @@ Goncalves_et_al_shifting_hurricanes/
 |   |   |-- process_null_simulations.R        # Extinctions of the null networks
 |   |   |-- null_model_comparison.R           # Empirical versus null extinctions
 |   |   |-- structural_equation_model.R       # pSEM of species persistence
+|   |   |-- build_manuscript_tables.R         # Extended Data and Supplementary Tables, named as in the manuscript
 |   |   |-- process_sensitivity_simulations.R # Summaries of the mutualism sensitivity simulations
 |   |   |-- sensitivity_structural_equation_model.R # Persistence submodels for each mutualistic strength
 |   |   |-- process_sensitivity_simulations_damage.R # Summaries of the damage sensitivity simulations

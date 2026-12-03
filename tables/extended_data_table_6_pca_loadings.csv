@@ -1,0 +1,8 @@
+descriptor,PC1,PC2
+"Leading eigenvalue, multilayer",0.832,0.549
+"Leading eigenvalue, pollination",0.698,0.711
+"Leading eigenvalue, seed dispersal",0.817,-0.377
+Proportion of dual-role species,0.56,-0.615
+Proportion of dual-role interactions,0.639,-0.47
+Variance explained (%),51.4,31
+Cumulative variance (%),51.4,82.3
