@@ -181,6 +181,7 @@ Goncalves_et_al_shifting_hurricanes/
 |       |-- figure_3.R                        # Hurricane regimes and extinction curves
 |       |-- figure_4.R                        # pSEM path diagram
 |       |-- extended_data_figure_1.R          # Empirical versus null z-scores
+|       |-- supplementary_figure_tradeoff.R   # Mutualistic trade-off estimated from the island networks
 |       |-- supplementary_figures_sensitivity.R # Main results for each mutualistic strength
 |       |-- supplementary_figures_sensitivity_damage.R # Main results with species differing in damage
 |       `-- diagnostic/plot_null_networks.R   # Diagnostic plots of the null networks
