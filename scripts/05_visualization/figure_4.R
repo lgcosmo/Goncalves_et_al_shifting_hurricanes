@@ -426,5 +426,5 @@ for (i in seq_len(nrow(cards))) {
 #-Save Figure 4------------------------------------------------#
 #--------------------------------------------------------------#
 
-save_figure(p_sem, "figure_4", width=15, height=10.9)
+save_figure(p_sem, "figure_4", width=15, height=10.9, dpi=900)
 print(p_sem)

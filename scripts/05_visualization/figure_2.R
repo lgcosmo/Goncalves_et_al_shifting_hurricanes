@@ -444,5 +444,5 @@ p_map <- p_map +
 #--------------------------------------------------------------#
 
 # The sea color also fills the margins of the saved figure
-save_figure(p_map, "figure_2", width=10, height=12, bg=pal$ocean)
+save_figure(p_map, "figure_2", width=10, height=12, dpi=900, bg=pal$ocean)
 print(p_map)

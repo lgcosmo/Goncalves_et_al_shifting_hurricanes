@@ -6,7 +6,9 @@
 # probabilities of 0 to 4 hurricanes in a year at its empirical frequency
 # and at an increased frequency (a), and its PMF of hurricane categories 1
 # to 5, empirical and after probability moves from categories 1 to 3 to
-# categories 4 and 5 (b). Panels c and d show the fraction of species
+# categories 4 and 5 (b). In both panels the two regimes are side-by-side
+# bars: empty with a dashed outline for the empirical regime and filled for
+# the escalated one. Panels c and d show the fraction of species
 # extinct on each island under increasing hurricane frequency (lambda from
 # 0.01 to 0.80) and under increasing hurricane intensity (shift from 0 to
 # 1). The point on each curve is the empirical regime of the island. Colors
@@ -117,12 +119,13 @@ results_lambda <- order_for_drawing(results_lambda)
 results_interp <- order_for_drawing(results_interp)
 results_pmf    <- order_for_drawing(results_pmf)
 
-# Colors of the two regimes in panels a and b: blue for the empirical regime
-# and the red of Trinidad for the escalated one
-pal_regime <- c(
-  "Empirical" = "#2166AC",
-  "Escalated" = unname(island_cols[example_island])
-)
+# The two regimes of panels a and b have the color of Trinidad. The
+# empirical regime is an empty bar with a dashed outline and the escalated
+# regime is a filled bar.
+regime_levels <- c("Empirical", "Escalated")
+regime_color <- unname(island_cols[example_island])
+regime_fill <- c("Empirical"="white", "Escalated"=regime_color)
+regime_linetype <- c("Empirical"="dashed", "Escalated"="solid")
 
 # Color scale of the islands in panels c and d. Each panel shows the legend
 # of one island type (continental in c, oceanic in d), and patchwork
@@ -168,55 +171,48 @@ theme_fig3 <- function(base_size=14) {
 #-Probability distributions of the two regimes (a, b)----------#
 #--------------------------------------------------------------#
 
-# Outline of a probability distribution drawn as touching bars of width 1:
-# the staircase along the top of the bars, closed on the x axis at both
-# ends. Returns a data frame with the corners x and y.
-distribution_outline <- function(values, probability) {
-
-  # Two upper corners per bar, half a unit to each side of its value. The
-  # outline starts and ends at a probability of 0.
-  outline <- data.frame(
-    x=c(min(values) - 0.5, rep(values, each=2) + c(-0.5, 0.5), max(values) + 0.5),
-    y=c(0, rep(probability, each=2), 0)
-  )
-
-  return(outline)
-}
-
-# Draw the empirical and the escalated distribution of the example island,
-# one over the other, as transparent shapes with a solid outline. Three
-# lines of text name the island and the two regimes in the colors of the
-# distributions, so the panel has no legend. data has the columns value,
-# probability and regime. label_x and label_hjust place the text.
+# Draw the empirical and the escalated distribution of the example island
+# as side-by-side bars. Three lines of text name the island and the two
+# regimes, each regime next to a small bar drawn as in the panel, so the
+# panel has no legend. data has the columns value, probability and regime.
+# label_x and label_hjust place the text: at the right edge of the panel
+# (label_hjust=1) or at its left edge (label_hjust=0).
 # Returns a ggplot object.
 plot_regime <- function(data, regime_labels, x_lab, y_max, label_x, label_hjust) {
 
-  # Outline of the distribution of each regime
-  outlines <- lapply(regime_levels, function(regime_name) {
-    regime_data <- data[data$regime == regime_name, ]
-    regime_data <- regime_data[order(regime_data$value), ]
-    outline <- distribution_outline(regime_data$value, regime_data$probability)
-    outline$regime <- factor(regime_name, levels=regime_levels)
-    return(outline)
-  })
-  outlines <- do.call(rbind, outlines)
+  # Small bar next to the name of each regime, and the text beside it
+  key_width <- 0.26
+  key_gap <- 0.10
+  side <- ifelse(label_hjust == 1, -1, 1)
 
-  # The three lines of text, from the island name downwards
+  keys <- data.frame(
+    regime=factor(regime_levels, levels=regime_levels),
+    xmin=label_x + side * ifelse(label_hjust == 1, key_width, 0),
+    xmax=label_x + side * ifelse(label_hjust == 1, 0, key_width),
+    ymin=y_max * c(0.845, 0.755),
+    ymax=y_max * c(0.895, 0.805)
+  )
+
   labels <- data.frame(
     label=c(example_island, regime_labels[["Empirical"]], regime_labels[["Escalated"]]),
-    color=c(pal_fig3$ink, pal_regime[["Empirical"]], pal_regime[["Escalated"]]),
     face=c("bold", "plain", "plain"),
+    x=label_x + side * c(0, key_width + key_gap, key_width + key_gap),
     y=y_max * c(0.96, 0.87, 0.78)
   )
 
   p <- ggplot() +
-    geom_polygon(data=outlines, aes(x=x, y=y, fill=regime), alpha=0.40) +
-    geom_path(data=outlines, aes(x=x, y=y, color=regime), linewidth=0.8) +
+    geom_col(data=data,
+             aes(x=value, y=probability, fill=regime, linetype=regime),
+             position=position_dodge(width=0.80), width=0.72,
+             color=regime_color, linewidth=0.7) +
+    geom_rect(data=keys,
+              aes(xmin=xmin, xmax=xmax, ymin=ymin, ymax=ymax, fill=regime, linetype=regime),
+              color=regime_color, linewidth=0.6) +
     geom_text(data=labels,
-              aes(x=label_x, y=y, label=label, fontface=face),
-              color=labels$color, hjust=label_hjust, size=4.4) +
-    scale_fill_manual(values=pal_regime, guide="none") +
-    scale_color_manual(values=pal_regime, guide="none") +
+              aes(x=x, y=y, label=label, fontface=face),
+              color=pal_fig3$ink, hjust=label_hjust, size=4.4) +
+    scale_fill_manual(values=regime_fill, guide="none") +
+    scale_linetype_manual(values=regime_linetype, guide="none") +
     scale_x_continuous(breaks=sort(unique(data$value))) +
     scale_y_continuous(limits=c(0, y_max), expand=expansion(mult=c(0, 0.02))) +
     labs(x=x_lab, y="Probability") +
@@ -224,10 +220,6 @@ plot_regime <- function(data, regime_labels, x_lab, y_max, label_x, label_hjust)
 
   return(p)
 }
-
-# Order of the regimes: the escalated distribution is drawn over the
-# empirical one
-regime_levels <- names(pal_regime)
 
 #--------------------------------------------------------------#
 #-Panel a: number of hurricanes in a year----------------------#
@@ -406,5 +398,5 @@ figure_3 <- ((p3.1 + p3.2) / (p3.3 + p3.4)) +
     legend.key.spacing.y=unit(0.04, "cm")
   )
 
-save_figure(figure_3, "figure_3", width=11, height=10)
+save_figure(figure_3, "figure_3", width=11, height=10, dpi=900)
 print(figure_3)
