@@ -80,6 +80,16 @@ function damage_sampler(; pmf::Dict)
             damages=[pmf[cat].damage for cat in names])
 end
 
+# Damage fraction of each species for a hurricane with damage fraction
+# damage. Species differ on the logit scale: the damage of species i is
+# logistic(logit(damage) + sigma * z_i), where z_i is its sensitivity to
+# hurricanes. A species with z_i = 0 loses the damage fraction of the
+# category, and a species with z_i > 0 loses more in every category.
+function species_damage(; damage::Float64, z::Vector{Float64}, sigma::Float64)
+    logit_damage = log(damage / (1.0 - damage))
+    return @. 1.0 / (1.0 + exp(-(logit_damage + sigma * z)))
+end
+
 # Time at which each species went extinct, counted from the start of the
 # hurricane regime (start_time). A hurricane that pushes a species below its
 # extinction threshold sets its abundance to zero, so the first abundance
@@ -155,9 +165,12 @@ end
 # m, d and c are the base strengths of pollination, seed dispersal and
 # intra-guild competition, ht the handling time, delta the exponent of the
 # generalist trade-off and tradeoff the degree it uses ("layer" or
-# "multilayer", see yij_multi!). intensity and sim are only written to the
-# output. Returns a DataFrame with one row per species.
-function net_ecoperturb_typeII(; net::NamedTuple, lambda::Float64, intensity_pmf::Dict, intensity::Float64, t_years::Int64, m::Float64, c::Float64, d::Float64, ht::Float64, delta::Float64, tradeoff::String, sim::Int64)
+# "multilayer", see yij_multi!). sigma is the standard deviation of the
+# damage among species on the logit scale (see species_damage). With
+# sigma = 0, the default, every species loses the same fraction. intensity
+# and sim are only written to the output. Returns a DataFrame with one row
+# per species.
+function net_ecoperturb_typeII(; net::NamedTuple, lambda::Float64, intensity_pmf::Dict, intensity::Float64, t_years::Int64, m::Float64, c::Float64, d::Float64, ht::Float64, delta::Float64, tradeoff::String, sim::Int64, sigma::Float64=0.0)
 
     nt = length(net.species)
     Y = zeros(Float64, nt, nt)
@@ -165,6 +178,10 @@ function net_ecoperturb_typeII(; net::NamedTuple, lambda::Float64, intensity_pmf
     r = rand(0.0:0.01:0.5, nt)
     N0 = rand(0.1:0.01:1.0, nt)
     h = fill(ht, nt)
+
+    # Sensitivity of each species to hurricanes, drawn from a standard
+    # normal distribution and kept for all hurricanes of the replicate
+    z = sigma > 0.0 ? randn(nt) : zeros(Float64, nt)
 
     # Preallocated work vectors of the dynamics
     mut_raw = zeros(Float64, nt)
@@ -214,12 +231,16 @@ function net_ecoperturb_typeII(; net::NamedTuple, lambda::Float64, intensity_pmf
         sol_wait = solve(model_wait)
         push!(runs, sol_wait)
 
-        # The hurricane removes its damage fraction from every species.
-        # Species below their extinction threshold go extinct.
+        # The hurricane removes its damage fraction from every species, or
+        # the damage fraction of each species when they differ in sensitivity
+        # (sigma > 0). Species below their extinction threshold go extinct.
         state_before_hit = sol_wait.u[end]
         damage_fraction = sampler.damages[rand(sampler.categories)]
+        if sigma > 0.0
+            damage_fraction = species_damage(damage=damage_fraction, z=z, sigma=sigma)
+        end
 
-        state_after_hit = state_before_hit .* (1.0 - damage_fraction)
+        state_after_hit = state_before_hit .* (1.0 .- damage_fraction)
         state_after_hit[state_after_hit .< extinction_thresholds] .= 0.0
 
         current_state = state_after_hit
@@ -257,6 +278,12 @@ function net_ecoperturb_typeII(; net::NamedTuple, lambda::Float64, intensity_pmf
         lambda = lambda
     )
 
+    # Sensitivity of each species, only when species differ in damage
+    if sigma > 0.0
+        df.sensitivity = round.(z, digits=4)
+        df[!, :sigma] .= sigma
+    end
+
     return df
 end
 
@@ -268,13 +295,16 @@ end
 # p is the dictionary of the scenario, with nsim (number of replicates), net,
 # the parameters of the dynamics (m, c, d, ht, delta, tradeoff), lambda,
 # intensity_scenario (PMF of categories) and t_years. Optionally shift (the
-# intensity shift) and out_dir (folder under data/, "sims" by default).
+# intensity shift), sigma (standard deviation of the damage among species,
+# 0 by default) and out_dir (folder under data/, "sims" by default).
 # The file name has only the network and the hurricane regime, so scenarios
-# that differ in the parameters of the dynamics need their own out_dir.
+# that differ in the parameters of the dynamics or in sigma need their own
+# out_dir.
 function net_multisim_typeII(p::Dict)
     @unpack nsim, net, m, c, d, ht, delta, tradeoff, lambda, intensity_scenario, t_years = p
 
     shift = haskey(p, :shift) ? p[:shift] : NaN
+    sigma = haskey(p, :sigma) ? p[:sigma] : 0.0
     out_dir = haskey(p, :out_dir) ? p[:out_dir] : "sims"
 
     # Intensity label: the shift or, without a shift, the expected damage
@@ -288,7 +318,7 @@ function net_multisim_typeII(p::Dict)
         results_list[n] = net_ecoperturb_typeII(
             net = net, lambda = lambda, intensity_pmf = intensity_scenario,
             intensity = intensity, t_years = t_years, m = m, c = c, d = d, ht = ht,
-            delta = delta, tradeoff = tradeoff, sim = n
+            delta = delta, tradeoff = tradeoff, sim = n, sigma = sigma
         )
     end
     println("...simulations complete.")

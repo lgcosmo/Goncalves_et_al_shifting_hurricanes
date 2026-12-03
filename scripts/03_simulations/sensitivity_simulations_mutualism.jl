@@ -7,9 +7,10 @@
 # the main simulations. Here both take 0.25, 0.35, 0.75 and 1.0. For each
 # strength, run the frequency scenario (880 combinations of island and
 # lambda), the intensity scenario (231 combinations of island and shift)
-# and the null networks (4,400). Each combination runs 1,000 replicates of
-# 300 years. The four strengths give 22,044 combinations of parameters.
-# Edit experiments, null_models and strengths to run fewer.
+# and the null networks of null models I and II (2,200). Each combination
+# runs 1,000 replicates of 300 years. The four strengths give 13,244
+# combinations of parameters. Edit experiments, null_models and strengths
+# to run fewer.
 #
 # Inputs:  src/multi_pol/B_<island>.csv
 #          src/multi_sd/S_<island>.csv
@@ -24,7 +25,7 @@
 using Distributed
 
 # Worker processes. pmap gives one scenario at a time to each worker.
-addprocs(12)
+addprocs(10)
 
 @everywhere using DrWatson
 @everywhere @quickactivate "Goncalves_et_al_shifting_hurricanes"
@@ -55,7 +56,7 @@ addprocs(12)
     experiments = ["frequency", "intensity", "null"]
 
     # Null models of the null experiment. Null model X is in src/null_X/
-    null_models = ["I", "I-A", "II", "II-B"]
+    null_models = ["I", "II"]
 
     # Base mutualistic strengths, the same for pollination and seed
     # dispersal. With the 0.5 of the main simulations they form a gradient
@@ -202,6 +203,7 @@ addprocs(12)
     println("Scenarios to run: $(length(c_list))")
 
 end
+
 
 #--------------------------------------------------------------#
 #-6. Run the simulations---------------------------------------#

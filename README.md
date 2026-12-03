@@ -162,19 +162,27 @@ Goncalves_et_al_shifting_hurricanes/
 |   |   |-- main_simulations_empirical.jl     # Empirical networks under increasing hurricane frequency
 |   |   |-- main_simulations_empirical_pmf.jl # Empirical networks under increasing hurricane intensity
 |   |   |-- main_simulations_null_decoupling.jl # Null networks under the empirical regimes
-|   |   `-- sensitivity_simulations_mutualism.jl # The three experiments under weaker and stronger mutualism
+|   |   |-- sensitivity_simulations_mutualism.jl # The three experiments under weaker and stronger mutualism
+|   |   `-- sensitivity_simulations_damage.jl # The three experiments with species differing in hurricane damage
 |   |-- 04_results_processing/
 |   |   |-- survival_curves.R                 # Extinction curves of the two hurricane scenarios
 |   |   |-- build_island_data.R               # Island-level table of the pSEM and figures
 |   |   |-- calculate_auc_extinction.R        # Species persistence from the AUC of the curves
 |   |   |-- process_null_simulations.R        # Extinctions of the null networks
 |   |   |-- null_model_comparison.R           # Empirical versus null extinctions
-|   |   `-- structural_equation_model.R       # pSEM of species persistence
+|   |   |-- structural_equation_model.R       # pSEM of species persistence
+|   |   |-- process_sensitivity_simulations.R # Summaries of the mutualism sensitivity simulations
+|   |   |-- sensitivity_structural_equation_model.R # Persistence submodels for each mutualistic strength
+|   |   |-- process_sensitivity_simulations_damage.R # Summaries of the damage sensitivity simulations
+|   |   |-- sensitivity_structural_equation_model_damage.R # Persistence submodels with species differing in damage
+|   |   `-- sensitivity_damage_ranges.R       # Damage among species for each hurricane category
 |   `-- 05_visualization/
 |       |-- figure_2.R                        # Map, networks and PCA inset
 |       |-- figure_3.R                        # Hurricane regimes and extinction curves
 |       |-- figure_4.R                        # pSEM path diagram
 |       |-- extended_data_figure_1.R          # Empirical versus null z-scores
+|       |-- supplementary_figures_sensitivity.R # Main results for each mutualistic strength
+|       |-- supplementary_figures_sensitivity_damage.R # Main results with species differing in damage
 |       `-- diagnostic/plot_null_networks.R   # Diagnostic plots of the null networks
 |-- data/                                     # Summaries of the simulations (main_summary/)
 |-- tables/                                   # pSEM tables (sem_results_clean.xlsx and its CSVs)
